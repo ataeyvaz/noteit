@@ -1,0 +1,451 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #1e1e2e;
+  color: #cdd6f4;
+  height: 100vh;
+  overflow: hidden;
+  user-select: none;
+}
+
+#root {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Toolbar ── */
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 20px;
+  background: #181825;
+  border-bottom: 1px solid #313244;
+  flex-shrink: 0;
+  -webkit-app-region: drag;
+  position: relative;
+  z-index: 500;
+}
+
+.toolbar-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #cba6f7;
+  letter-spacing: 1px;
+  -webkit-app-region: no-drag;
+}
+
+.btn-add {
+  -webkit-app-region: no-drag;
+  background: #cba6f7;
+  color: #1e1e2e;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+}
+
+.btn-add:hover {
+  background: #b4befe;
+  transform: translateY(-1px);
+}
+
+.btn-add:active {
+  transform: translateY(0);
+}
+
+.note-count {
+  margin-left: auto;
+  font-size: 0.78rem;
+  color: #6c7086;
+  -webkit-app-region: no-drag;
+}
+
+/* ── Canvas ── */
+.canvas {
+  flex: 1;
+  position: relative;
+  overflow: visible;
+  background:
+    radial-gradient(circle at 20% 30%, #313244 0px, transparent 300px),
+    radial-gradient(circle at 80% 70%, #1e1e2e 0px, transparent 400px),
+    #1e1e2e;
+}
+
+.empty-canvas {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #45475a;
+  font-size: 1rem;
+  pointer-events: none;
+}
+
+/* ── Sticky Note ── */
+.sticky-note {
+  position: absolute;
+  border-radius: 10px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 3px 4px 16px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: box-shadow 0.15s, width 0.22s cubic-bezier(0.4, 0, 0.2, 1), height 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: grab;
+  overflow: visible;
+}
+
+/* İçeriğin köşe yuvarlamasını korumak için iç sarmalayıcı */
+.sticky-note > .note-header,
+.sticky-note > textarea {
+  overflow: hidden;
+}
+
+.sticky-note > .note-header {
+  border-radius: 10px 10px 0 0;
+}
+
+.sticky-note > textarea {
+  border-radius: 0 0 10px 10px;
+}
+
+.sticky-note:active {
+  cursor: grabbing;
+  box-shadow: 6px 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+/* Küçültülmüş mod */
+.sticky-note.minimized {
+  overflow: visible;
+  border-radius: 0 0 10px 0;
+  box-shadow: 2px 3px 10px rgba(0, 0, 0, 0.3);
+  cursor: default;
+}
+
+.sticky-note.minimized .note-header,
+.sticky-note.minimized textarea {
+  display: none;
+}
+
+/* Header */
+.note-header {
+  display: flex;
+  align-items: center;
+  padding: 6px 8px 4px;
+  gap: 4px;
+  min-height: 34px;
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.note-drag-handle {
+  flex: 1;
+  height: 100%;
+}
+
+.note-actions {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  opacity: 0.3;
+  transition: opacity 0.15s;
+}
+
+.sticky-note:hover .note-actions {
+  opacity: 1;
+}
+
+/* Renk noktaları */
+.color-dot {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.1s, border-color 0.1s;
+}
+
+.color-dot:hover,
+.color-dot.active {
+  transform: scale(1.25);
+  border-color: rgba(0, 0, 0, 0.35);
+}
+
+/* Pin & Sil butonları */
+.note-pin,
+.note-delete {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 0.85rem;
+  line-height: 1;
+  padding: 2px 3px;
+  border-radius: 4px;
+  transition: background 0.1s;
+  color: #333;
+}
+
+.note-pin:hover {
+  background: rgba(0, 0, 0, 0.12);
+}
+
+.note-pin.pinned {
+  opacity: 1;
+}
+
+.note-delete {
+  font-size: 1.1rem;
+  color: #555;
+}
+
+.note-delete:hover {
+  background: rgba(255, 60, 60, 0.2);
+  color: #c0392b;
+}
+
+/* Textarea */
+.sticky-note textarea {
+  user-select: text;
+  padding: 8px 12px 10px;
+  background: transparent;
+  border: none;
+  outline: none;
+  resize: none;
+  width: 100%;
+  flex: 1;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: #1a1a1a;
+  font-family: inherit;
+}
+
+/* ── Kıvrık köşe ── */
+.note-curl {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+  z-index: 10;
+  transition: width 0.22s ease, height 0.22s ease;
+}
+
+/* Notun üzerindeki gölge (katlanan kısımın altı) */
+.note-curl::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 28px 28px 0 0;
+  border-color: rgba(0, 0, 0, 0.18) transparent transparent transparent;
+  transition: border-width 0.22s ease;
+}
+
+/* Kağıdın arkası (katlanan beyaz kısım) */
+.note-curl::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 0 28px 28px;
+  border-color: transparent transparent rgba(255, 255, 255, 0.92) transparent;
+  transition: border-width 0.22s ease;
+  filter: drop-shadow(-2px -2px 4px rgba(0, 0, 0, 0.22));
+}
+
+/* Hover: köşe büyür (yalnızca normal modda) */
+.sticky-note:not(.minimized):hover .note-curl {
+  width: 48px;
+  height: 48px;
+}
+.sticky-note:not(.minimized):hover .note-curl::before {
+  border-width: 48px 48px 0 0;
+}
+.sticky-note:not(.minimized):hover .note-curl::after {
+  border-width: 0 0 48px 48px;
+}
+
+/* Küçültülmüş modda curl tüm notu kaplar */
+.sticky-note.minimized .note-curl {
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+}
+.sticky-note.minimized .note-curl::before {
+  border-width: 28px 28px 0 0;
+}
+.sticky-note.minimized .note-curl::after {
+  border-width: 0 0 28px 28px;
+}
+
+/* ── Önizleme (minimized hover) ── */
+.note-preview {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  right: 0;
+  border-radius: 10px;
+  padding: 10px 14px;
+  box-shadow: 4px 6px 22px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  z-index: 200;
+  overflow: hidden;
+  white-space: pre-wrap;
+  word-break: break-word;
+  animation: previewFadeIn 0.15s ease;
+  transform-origin: bottom right;
+}
+
+.note-preview p {
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: #1a1a1a;
+  display: -webkit-box;
+  -webkit-line-clamp: 8;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.note-preview-empty {
+  color: #888 !important;
+  font-style: italic;
+}
+
+@keyframes previewFadeIn {
+  from { opacity: 0; transform: scale(0.92) translateY(4px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* ── Bilgi Tooltip ── */
+.note-tooltip {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 220px;
+  background: #1e1e2e;
+  border: 1px solid #313244;
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+  z-index: 400;
+  animation: tooltipFadeIn 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Üst ok işareti */
+.note-tooltip::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 10px;
+  height: 10px;
+  background: #1e1e2e;
+  border-left: 1px solid #313244;
+  border-top: 1px solid #313244;
+  rotate: 45deg;
+}
+
+.tooltip-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-bottom: 9px;
+}
+
+.tooltip-row:last-of-type {
+  margin-bottom: 0;
+}
+
+.tooltip-icon {
+  font-size: 0.9rem;
+  line-height: 1.4;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.tooltip-label {
+  font-size: 0.68rem;
+  color: #6c7086;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 1px;
+}
+
+.tooltip-value {
+  font-size: 0.8rem;
+  color: #cdd6f4;
+  font-weight: 500;
+}
+
+.tooltip-divider {
+  height: 1px;
+  background: #313244;
+  margin: 10px 0 8px;
+}
+
+.tooltip-stats {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+}
+
+.tooltip-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+}
+
+.tooltip-stat-num {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #cba6f7;
+  line-height: 1.2;
+}
+
+.tooltip-stat-lbl {
+  font-size: 0.68rem;
+  color: #6c7086;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.tooltip-stat-sep {
+  width: 1px;
+  height: 28px;
+  background: #313244;
+  flex-shrink: 0;
+}
+
+@keyframes tooltipFadeIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(-6px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
